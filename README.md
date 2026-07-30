@@ -158,14 +158,182 @@ sequenceDiagram
 
 ```
 
-```bash
+Diagrama de Componentes del Proyecto
 
-```
-
-```bash
-
-```
 
 ```mermaid
+graph TB
+    subgraph "Cliente"
+        A[Usuario]
+        B[cURL / Postman]
+    end
+
+    subgraph "Spring Boot Application"
+        subgraph "Capa de Presentación"
+            C[LyricsController]
+            D[Endpoints REST]
+        end
+
+        subgraph "Capa de Negocio"
+            E[LyricsService]
+            F[Validación y Lógica]
+        end
+
+        subgraph "Capa de Persistencia"
+            G[LyricsRepository]
+            H[H2 Database]
+        end
+
+        subgraph "Integración"
+            I[Kafka Producer]
+            J[Kafka Topic: lyrics-topic]
+        end
+    end
+
+    A -->|Envía JSON| B
+    B -->|POST /api/lyrics| C
+    C -->|Inyecta| D
+    
+    D -->|Llama a| E
+    E -->|Guarda| F
+    E -->|Consulta| G
+    G -->|Operaciones CRUD| H
+    H -->|Devuelve datos| G
+    G -->|Devuelve| E
+    E -->|Publica mensaje| I
+    I -->|Envia| J
+    E -->|Devuelve respuesta| D
+    D -->|Devuelve| C
+    C -->|Devuelve JSON| B
+    B -->|Muestra| A
+
 ```
+
+Flujo de Datos con Kafka
+
+```bash
+flowchart LR
+    A[Cliente] -->|POST /api/lyrics| B[LyricsController]
+    B -->|SongLyrics| C[LyricsService]
+    
+    C -->|saveLyrics| D[ H2 Database ]
+    C -->|kafkaTemplate.send| E[Kafka Producer]
+    
+    E -->|Mensaje| F[Topic: lyrics-topic]
+    
+    D -->|Canción guardada| C
+    C -->|201 CREATED + JSON| A
+    
+    F -->|Mensaje disponible| G[Consumidor<br/><i>Próximo paso</i>]
+    
+    style F fill:#f9f,stroke:#333,stroke-width:2px
+    style G fill:#bbf,stroke:#333,stroke-width:2px
+    style D fill:#bfb,stroke:#333,stroke-width:2px
+
+```
+
+Arquitectura de Capas (Vista Estructura)
+
+```mermaid
+graph TD
+    Client[Cliente HTTP] --> Controller[LyricsController]
+    Controller --> Service[LyricsService]
+    Service --> Repository[LyricsRepository]
+    Repository --> H2[(H2 Database)]
+    Service --> Kafka[Kafka Producer]
+    Kafka --> Topic[lyrics-topic]
+
+```
+
+
+
+Diagrama de Secuencia - Creación de Canción (Detallado)
+
+```mermaid
+sequenceDiagram
+    participant U as Usuario
+    participant C as cURL
+    participant Ctrl as LyricsController
+    participant S as LyricsService
+    participant R as LyricsRepository
+    participant DB as H2 Database
+    participant K as Kafka
+
+    U->>C: curl -X POST /api/lyrics
+    C->>Ctrl: POST /api/lyrics (JSON)
+    activate Ctrl
+    
+    Ctrl->>Ctrl: @RequestBody → SongLyrics
+    Ctrl->>S: saveLyrics(songLyrics)
+    activate S
+    
+    S->>S: log.info("Guardando...")
+    S->>R: findByTitleIgnoreCaseAndArtistIgnoreCase()
+    activate R
+    
+    R->>DB: SELECT * FROM song_lyrics...
+    DB-->>R: Optional<SongLyrics>
+    R-->>S: Optional (existente o vacío)
+    deactivate R
+    
+    alt Si existe
+        S->>S: songLyrics.setId(existing.get().getId())
+        S->>S: log.warn("Actualizando...")
+    end
+    
+    S->>R: save(songLyrics)
+    activate R
+    R->>DB: INSERT/UPDATE
+    DB-->>R: SongLyrics guardado
+    R-->>S: SongLyrics con ID
+    deactivate R
+    
+    S->>K: kafkaTemplate.send(lyricsTopic, saved)
+    activate K
+    K-->>S: Future (async)
+    deactivate K
+    
+    S->>S: log.info("Mensaje enviado a Kafka")
+    S-->>Ctrl: SongLyrics guardado
+    deactivate S
+    
+    Ctrl-->>C: 201 CREATED + JSON
+    deactivate Ctrl
+    C-->>U: Respuesta JSON
+```
+
+# 🎵 Lyrics Service API
+
+## 📋 Endpoints Disponibles
+
+| Método | URL | Descripción |
+|--------|-----|-------------|
+| `POST` | `/api/lyrics` | Crear una nueva canción |
+| `GET` | `/api/lyrics` | Obtener todas las canciones |
+| `GET` | `/api/lyrics/{id}` | Obtener una canción por ID |
+| `GET` | `/api/lyrics/artist/{artist}` | Buscar canciones por artista |
+| `GET` | `/api/lyrics/search/title` | Buscar canciones por título |
+| `GET` | `/api/lyrics/search/keyword` | Buscar canciones por palabra clave en la letra |
+| `GET` | `/api/lyrics/genre/{genre}` | Buscar canciones por género |
+| `GET` | `/api/lyrics/recent` | Obtener las 10 canciones más recientes |
+| `DELETE` | `/api/lyrics/{id}` | Eliminar una canción por ID |
+| `GET` | `/api/lyrics/count` | Contar el total de canciones |
+
+## 🚀 Ejemplos de Uso
+
+### Crear una canción (POST)
+```bash
+curl -X POST http://localhost:8080/api/lyrics \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Bohemian Rhapsody",
+    "artist": "Queen",
+    "album": "A Night at the Opera",
+    "lyrics": "Is this the real life?",
+    "genre": "Rock",
+    "year": 1975,
+    "language": "English"
+  }'
+```
+
 
