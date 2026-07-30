@@ -1,0 +1,23 @@
+# Archivos compilados de Java
+*.class
+
+# Directorios de compilación
+/bin/
+/build/
+/out/
+
+# Archivos de log
+*.log
+
+# Configuración de IDEs
+/*.iml
+
+# Dependencias descargadas por Maven o Gradle
+/.gradle/
+/target/
+
+
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db

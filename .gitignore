@@ -1,0 +1,13 @@
+spring-producer-kafka/target/classes/application.yml
+spring-producer-kafka/target/classes/com/example/lyrics/LyricsServiceApplication.class
+spring-producer-kafka/target/classes/com/example/lyrics/config/KafkaConfig.class
+spring-producer-kafka/target/classes/com/example/lyrics/consumer/LyricsConsumer.class
+spring-producer-kafka/target/classes/com/example/lyrics/controller/GlobalExceptionHandler.class
+spring-producer-kafka/target/classes/com/example/lyrics/controller/LyricsController.class
+spring-producer-kafka/target/classes/com/example/lyrics/model/SongLyrics$SongLyricsBuilder.class
+spring-producer-kafka/target/classes/com/example/lyrics/model/SongLyrics.class
+spring-producer-kafka/target/classes/com/example/lyrics/repository/LyricsRepository.class
+spring-producer-kafka/target/classes/com/example/lyrics/service/LyricsService.class
+spring-producer-kafka/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst
+spring-producer-kafka/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst
+spring-producer-kafka/target/test-classes/com/example/lyrics/LyricsServiceApplicationTests.class
