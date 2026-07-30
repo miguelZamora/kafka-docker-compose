@@ -226,9 +226,7 @@ flowchart LR
     
     F -->|Mensaje disponible| G[Consumidor<br/><i>Próximo paso</i>]
     
-    style F fill:#f9f,stroke:#333,stroke-width:2px
-    style G fill:#bbf,stroke:#333,stroke-width:2px
-    style D fill:#bfb,stroke:#333,stroke-width:2px
+
 
 ```
 
